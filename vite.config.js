@@ -19,7 +19,8 @@ export default defineConfig({
         privacyPolicy: resolve(__dirname, 'privacy-policy.html'),
         grievance: resolve(__dirname, 'grievance.html'),
         commissionDisclosures: resolve(__dirname, 'commission-disclosures.html'),
-        clientAgreement: resolve(__dirname, 'client-agreement.html')
+        clientAgreement: resolve(__dirname, 'client-agreement.html'),
+        customerFeedback: resolve(__dirname, 'customer-feedback.html')
       }
     }
   }

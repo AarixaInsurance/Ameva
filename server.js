@@ -504,6 +504,226 @@ app.post('/api/verify-risk-profile', async (req, res) => {
   }
 });
 
+// Helper to generate 1-page filled Customer Feedback PDF matching Ameva_Customer_Feedback_Form.pdf
+const generateCustomerFeedbackPDF = (data) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({ margin: 0, size: 'A4', autoFirstPage: true });
+      const buffers = [];
+
+      doc.on('data', buffers.push.bind(buffers));
+      doc.on('end', () => resolve(Buffer.concat(buffers)));
+      doc.on('error', reject);
+
+      const navy = '#1B3547';
+      const teal = '#0F766E';
+      const textDark = '#1E293B';
+      const textMuted = '#475569';
+      const pageWidth = doc.page.width;
+      const contentWidth = pageWidth - 72;
+
+      // Top Navy Banner
+      doc.rect(0, 0, pageWidth, 82).fill(navy);
+      doc.fillColor('#FFFFFF').fontSize(22).font('Helvetica-Bold').text('AMEVA', 36, 16, { lineBreak: false });
+      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold').text('MUTUAL FUND DISTRIBUTORS', 36, 42, { lineBreak: false });
+      doc.fillColor('#CBD5E1').fontSize(8.5).font('Helvetica').text('AMFI-Registered Mutual Fund Distributor | ARN: 145058', 36, 56, { lineBreak: false });
+      doc.fillColor('#CBD5E1').fontSize(8.5).font('Helvetica').text('www.ameva.in', 36, 68, { lineBreak: false });
+
+      let y = 98;
+      doc.fillColor(navy).fontSize(15).font('Helvetica-Bold').text('Customer Satisfaction Survey & Feedback Form', 36, y, { lineBreak: false });
+      y += 20;
+      doc.fillColor(textMuted).fontSize(9.5).font('Helvetica').text('Your feedback helps us improve our service standards and customer experience.', 36, y, { lineBreak: false });
+      y += 20;
+
+      // Investor Info Fields
+      const halfW = (contentWidth - 16) / 2;
+      doc.fillColor(navy).fontSize(9).font('Helvetica-Bold').text('Investor name (optional)', 36, y, { lineBreak: false });
+      doc.text('Mobile / Email (optional)', 36 + halfW + 16, y, { lineBreak: false });
+      y += 13;
+      doc.rect(36, y, halfW, 20).stroke('#CBD5E1');
+      doc.rect(36 + halfW + 16, y, halfW, 20).stroke('#CBD5E1');
+      doc.fillColor(textDark).fontSize(9.5).font('Helvetica').text(data.investorName || '—', 42, y + 5, { width: halfW - 12, lineBreak: false });
+      doc.text(data.contactInfo || '—', 36 + halfW + 22, y + 5, { width: halfW - 12, lineBreak: false });
+      y += 28;
+
+      doc.fillColor(navy).fontSize(9).font('Helvetica-Bold').text('Date', 36, y + 4, { lineBreak: false });
+      doc.rect(72, y, 130, 18).stroke('#CBD5E1');
+      doc.fillColor(textDark).fontSize(9).font('Helvetica').text(data.feedbackDate || new Date().toISOString().split('T')[0], 78, y + 4, { lineBreak: false });
+      y += 28;
+
+      // Scale Legend
+      doc.fillColor(navy).fontSize(9.5).font('Helvetica-Bold').text('Please select one rating for each service parameter.', 36, y, { lineBreak: false });
+      y += 13;
+      doc.fillColor(textMuted).fontSize(8.5).font('Helvetica').text('5 Excellent   |   4 Very Good   |   3 Good   |   2 Fair   |   1 Poor   |   N/A Not Applicable', 36, y, { lineBreak: false });
+      y += 16;
+
+      // Table Header
+      const colWidths = [contentWidth - 192, 32, 32, 32, 32, 32, 32];
+      const headers = ['Service parameter', '5', '4', '3', '2', '1', 'N/A'];
+      doc.rect(36, y, contentWidth, 20).fill(navy);
+      let cx = 36;
+      headers.forEach((h, i) => {
+        doc.fillColor('#FFFFFF').fontSize(8.5).font('Helvetica-Bold').text(
+          h,
+          i === 0 ? cx + 8 : cx,
+          y + 6,
+          { width: colWidths[i], align: i === 0 ? 'left' : 'center', lineBreak: false }
+        );
+        cx += colWidths[i];
+      });
+      y += 20;
+
+      // Table Rows
+      const ratings = Array.isArray(data.ratings) ? data.ratings : [];
+      ratings.forEach((row, idx) => {
+        const bg = idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+        doc.rect(36, y, contentWidth, 20).fillAndStroke(bg, '#E2E8F0');
+        doc.fillColor(textDark).fontSize(8.5).font('Helvetica').text(row.parameter || '', 44, y + 6, { width: colWidths[0] - 12, lineBreak: false });
+
+        let rx = 36 + colWidths[0];
+        ['5', '4', '3', '2', '1', 'N/A'].forEach((opt, oi) => {
+          const centerX = rx + colWidths[oi + 1] / 2;
+          const centerY = y + 10;
+          doc.circle(centerX, centerY, 4.5).stroke(navy);
+          if (String(row.rating) === opt) {
+            doc.circle(centerX, centerY, 2.5).fill(navy);
+          }
+          rx += colWidths[oi + 1];
+        });
+        y += 20;
+      });
+
+      y += 14;
+      doc.fillColor(navy).fontSize(11).font('Helvetica-Bold').text('Additional feedback', 36, y, { lineBreak: false });
+      y += 18;
+
+      const drawRadioRow = (question, opts, selected) => {
+        doc.fillColor(textDark).fontSize(9).font('Helvetica').text(question, 36, y, { lineBreak: false });
+        let ox = 340;
+        opts.forEach((opt) => {
+          doc.circle(ox, y + 4, 4).stroke(navy);
+          if (selected === opt) {
+            doc.circle(ox, y + 4, 2.2).fill(navy);
+          }
+          doc.fillColor(textDark).fontSize(8.5).font('Helvetica').text(opt, ox + 8, y, { lineBreak: false });
+          ox += 58;
+        });
+        y += 18;
+      };
+
+      drawRadioRow('Are you satisfied with our overall services?', ['Yes', 'No', 'Partially'], data.overallSatisfied);
+      drawRadioRow('Would you recommend our services to others?', ['Yes', 'No', 'Maybe'], data.wouldRecommend);
+      drawRadioRow('Do you have any unresolved service issues or complaints?', ['Yes', 'No'], data.unresolvedIssues);
+
+      y += 6;
+      doc.fillColor(navy).fontSize(9).font('Helvetica-Bold').text('Suggestions for improvement / Additional comments', 36, y, { lineBreak: false });
+      y += 14;
+      doc.rect(36, y, contentWidth, 56).stroke('#CBD5E1');
+      doc.fillColor(textDark).fontSize(8.5).font('Helvetica').text(data.suggestions || '—', 42, y + 6, { width: contentWidth - 12, height: 46 });
+      y += 68;
+
+      // Consent Checkbox
+      doc.rect(36, y, 10, 10).stroke(navy);
+      if (data.consent) {
+        doc.fillColor(navy).fontSize(8.5).font('Helvetica-Bold').text('✓', 37.5, y + 0.5, { lineBreak: false });
+      }
+      doc.fillColor(textDark).fontSize(8).font('Helvetica').text(
+        'I consent to the use of my feedback for service improvement, internal review, grievance resolution and applicable due diligence requirements, in accordance with the privacy policy.',
+        52, y - 1, { width: contentWidth - 18, lineGap: 1.5 }
+      );
+      y += 28;
+
+      doc.fillColor(teal).fontSize(10).font('Helvetica-Bold').text('Thank you for your valuable time and feedback.', 36, y, { lineBreak: false });
+
+      // Footer
+      const fy = doc.page.height - 46;
+      doc.strokeColor('#E2E8F0').lineWidth(1).moveTo(36, fy - 8).lineTo(pageWidth - 36, fy - 8).stroke();
+      doc.fillColor(textMuted).fontSize(8).font('Helvetica').text('Mutual Fund investments are subject to market risks, read all scheme related documents carefully.', 36, fy, { lineBreak: false });
+      doc.fillColor(navy).fontSize(9).font('Helvetica-Bold').text('www.ameva.in', 36, fy + 14, { lineBreak: false });
+
+      doc.end();
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
+
+// POST /api/customer-feedback -> Generate filled PDF & email to owner (.env)
+app.post('/api/customer-feedback', async (req, res) => {
+  try {
+    const data = req.body || {};
+    if (!data.consent) {
+      return res.status(400).json({ success: false, message: 'Consent is required before submitting feedback.' });
+    }
+
+    const pdfBuffer = await generateCustomerFeedbackPDF(data);
+    const safeName = (data.investorName || 'Investor').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'Investor';
+    const filename = `${safeName}_Ameva_Customer_Feedback.pdf`;
+
+    const senderEmail = process.env.SMTP_FROM || process.env.SMTP_USER || 'rajeshgupta@ameva.in';
+    const ownerEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || 'rajeshgupta@ameva.in';
+
+    const ratingRowsHtml = (Array.isArray(data.ratings) ? data.ratings : [])
+      .map((r) => `<tr><td style="padding:6px 10px;border:1px solid #E2E8F0;">${r.parameter}</td><td style="padding:6px 10px;border:1px solid #E2E8F0;text-align:center;font-weight:700;">${r.rating}</td></tr>`)
+      .join('');
+
+    const htmlBody = `
+      <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#1E293B;">
+        <div style="background:#1B3547;color:#FFFFFF;padding:20px 24px;">
+          <h2 style="margin:0;">AMEVA — Customer Feedback Submission</h2>
+          <p style="margin:4px 0 0;font-size:12px;color:#CBD5E1;">AMFI-Registered Mutual Fund Distributor | ARN: 145058</p>
+        </div>
+        <div style="padding:20px 24px;border:1px solid #E2E8F0;">
+          <p><strong>Investor Name:</strong> ${data.investorName || 'Not provided'}</p>
+          <p><strong>Mobile / Email:</strong> ${data.contactInfo || 'Not provided'}</p>
+          <p><strong>Date:</strong> ${data.feedbackDate || '—'}</p>
+          <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;">
+            <thead><tr style="background:#F8FAFC;"><th style="padding:8px 10px;border:1px solid #E2E8F0;text-align:left;">Service Parameter</th><th style="padding:8px 10px;border:1px solid #E2E8F0;">Rating</th></tr></thead>
+            <tbody>${ratingRowsHtml}</tbody>
+          </table>
+          <p><strong>Satisfied with overall services:</strong> ${data.overallSatisfied || '—'}</p>
+          <p><strong>Would recommend to others:</strong> ${data.wouldRecommend || '—'}</p>
+          <p><strong>Unresolved service issues/complaints:</strong> ${data.unresolvedIssues || '—'}</p>
+          <p><strong>Suggestions / Comments:</strong> ${data.suggestions || '—'}</p>
+        </div>
+      </div>
+    `;
+
+    try {
+      const transporter = getTransporter();
+      await transporter.sendMail({
+        from: `"Ameva Feedback Desk" <${senderEmail}>`,
+        to: ownerEmail,
+        subject: `[Customer Feedback] ${data.investorName || 'Anonymous Investor'} (${data.feedbackDate || ''})`,
+        html: htmlBody,
+        attachments: [
+          {
+            filename,
+            content: pdfBuffer,
+            contentType: 'application/pdf',
+          },
+        ],
+      });
+    } catch (mailErr) {
+      console.error('[FEEDBACK MAIL ERROR]:', mailErr);
+      return res.status(500).json({
+        success: false,
+        message: 'PDF generated, but email dispatch failed. Please verify SMTP credentials in .env.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Feedback submitted and filled PDF emailed to ${ownerEmail}.`,
+      filename,
+      pdfBase64: pdfBuffer.toString('base64'),
+    });
+  } catch (err) {
+    console.error('[FEEDBACK ERROR]:', err);
+    return res.status(500).json({ success: false, message: 'Failed to process feedback submission.' });
+  }
+});
+
 app.listen(port, () => {
   console.log(`🚀 Ameva SMTP Verification Server running on port ${port}`);
 });

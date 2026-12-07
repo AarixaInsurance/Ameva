@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Feedback Form | Ameva Mutual Fund Distributors</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .fb-wrap {
+      max-width: 960px;
+      margin: 112px auto 64px;
+      padding: 0 20px;
+    }
+    .fb-sheet {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(27, 53, 71, 0.08);
+    }
+    .fb-banner {
+      background: #1B3547;
+      color: #FFFFFF;
+      padding: 28px 36px;
+    }
+    .fb-banner h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 0 0 4px;
+      color: #FFFFFF;
+    }
+    .fb-banner .fb-sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #FFFFFF;
+    }
+    .fb-banner .fb-meta {
+      font-size: 12.5px;
+      color: #CBD5E1;
+      margin-top: 6px;
+    }
+    .fb-body {
+      padding: 32px 36px;
+    }
+    .fb-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1B3547;
+      margin-bottom: 6px;
+    }
+    .fb-desc {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 24px;
+    }
+    .fb-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .fb-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1B3547;
+      margin-bottom: 6px;
+    }
+    .fb-field input,
+    .fb-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #0F172A;
+    }
+    .fb-field input:focus,
+    .fb-field textarea:focus {
+      outline: 2px solid #1B3547;
+      border-color: transparent;
+    }
+    .fb-date-row {
+      max-width: 260px;
+      margin-bottom: 26px;
+    }
+    .fb-scale-note {
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .fb-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      margin-bottom: 28px;
+    }
+    .fb-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 13.5px;
+    }
+    .fb-table thead th {
+      background: #1B3547;
+      color: #FFFFFF;
+      padding: 11px 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .fb-table thead th:first-child {
+      text-align: left;
+      padding-left: 16px;
+    }
+    .fb-table tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+    .fb-table tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #E2E8F0;
+      text-align: center;
+    }
+    .fb-table tbody td:first-child {
+      text-align: left;
+      padding-left: 16px;
+      color: #1E293B;
+      font-weight: 500;
+    }
+    .fb-table input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #1B3547;
+      cursor: pointer;
+    }
+    .fb-add-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1B3547;
+      margin-bottom: 14px;
+    }
+    .fb-yn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 14px;
+      color: #1E293B;
+    }
+    .fb-yn-opts {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .fb-yn-opts label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .fb-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 20px 0 18px;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .fb-consent input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: #1B3547;
+    }
+    .fb-thanks {
+      color: #0F766E;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 20px;
+    }
+    .fb-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .fb-btn-submit {
+      background: #1B3547;
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fb-btn-submit:hover {
+      background: #122533;
+    }
+    .fb-btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .fb-btn-print {
+      background: #FFFFFF;
+      color: #1B3547;
+      border: 1px solid #1B3547;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fb-status {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .fb-footer-note {
+      border-top: 1px solid #E2E8F0;
+      padding: 18px 36px 24px;
+      font-size: 12px;
+      color: #64748B;
+      background: #FAFAFA;
+    }
+    @media (max-width: 640px) {
+      .fb-info-grid { grid-template-columns: 1fr; }
+      .fb-body, .fb-banner, .fb-footer-note { padding: 20px; }
+    }
+    @media print {
+      nav, .fb-actions, .fb-status, footer { display: none !important; }
+      .fb-wrap { margin: 0; padding: 0; max-width: 100%; }
+      .fb-sheet { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo">
+      <img src="./assets/logo.jpg" alt="Ameva Logo" class="brand-logo">
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#services">Services</a>
+      <a href="calculator.html">SIP Calculator</a>
+      <a href="risk-profiling.html">Risk Profiling</a>
+      <a href="client-agreement.html">Client Agreement</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <a href="https://portal.wealthmagic.in/FintsoWMlogin.aspx" target="_blank" rel="noopener noreferrer" class="btn-admin-nav">Portfolio Login</a>
+    </div>
+    <div class="menu-toggle" id="menuToggle"><span></span><span></span><span></span></div>
+  </nav>
+
+  <div class="fb-wrap">
+    <form id="feedbackForm" class="fb-sheet">
+      <div class="fb-banner">
+        <h1>AMEVA</h1>
+        <div class="fb-sub">MUTUAL FUND DISTRIBUTORS</div>
+        <div class="fb-meta">AMFI-Registered Mutual Fund Distributor | ARN: 145058 &nbsp;·&nbsp; www.ameva.in</div>
+      </div>
+
+      <div class="fb-body">
+        <div class="fb-title">Customer Satisfaction Survey &amp; Feedback Form</div>
+        <div class="fb-desc">Your feedback helps us improve our service standards and customer experience.</div>
+
+        <div class="fb-info-grid">
+          <div class="fb-field">
+            <label for="investorName">Investor name (optional)</label>
+            <input type="text" id="investorName" name="investorName" placeholder="Enter your name">
+          </div>
+          <div class="fb-field">
+            <label for="contactInfo">Mobile / Email (optional)</label>
+            <input type="text" id="contactInfo" name="contactInfo" placeholder="Mobile number or email address">
+          </div>
+        </div>
+
+        <div class="fb-field fb-date-row">
+          <label for="feedbackDate">Date</label>
+          <input type="date" id="feedbackDate" name="feedbackDate">
+        </div>
+
+        <div class="fb-scale-note">
+          <strong>Please select one rating for each service parameter.</strong><br>
+          5 Excellent &nbsp;|&nbsp; 4 Very Good &nbsp;|&nbsp; 3 Good &nbsp;|&nbsp; 2 Fair &nbsp;|&nbsp; 1 Poor &nbsp;|&nbsp; N/A Not Applicable
+        </div>
+
+        <div class="fb-table-wrap">
+          <table class="fb-table">
+            <thead>
+              <tr>
+                <th>Service parameter</th>
+                <th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>N/A</th>
+              </tr>
+            </thead>
+            <tbody id="ratingRows"></tbody>
+          </table>
+        </div>
+
+        <div class="fb-add-title">Additional feedback</div>
+
+        <div class="fb-yn-row">
+          <span>Are you satisfied with our overall services?</span>
+          <div class="fb-yn-opts">
+            <label><input type="radio" name="overallSatisfied" value="Yes" required> Yes</label>
+            <label><input type="radio" name="overallSatisfied" value="No"> No</label>
+            <label><input type="radio" name="overallSatisfied" value="Partially"> Partially</label>
+          </div>
+        </div>
+
+        <div class="fb-yn-row">
+          <span>Would you recommend our services to others?</span>
+          <div class="fb-yn-opts">
+            <label><input type="radio" name="wouldRecommend" value="Yes" required> Yes</label>
+            <label><input type="radio" name="wouldRecommend" value="No"> No</label>
+            <label><input type="radio" name="wouldRecommend" value="Maybe"> Maybe</label>
+          </div>
+        </div>
+
+        <div class="fb-yn-row" style="margin-bottom:20px;">
+          <span>Do you have any unresolved service issues or complaints?</span>
+          <div class="fb-yn-opts">
+            <label><input type="radio" name="unresolvedIssues" value="Yes" required> Yes</label>
+            <label><input type="radio" name="unresolvedIssues" value="No"> No</label>
+          </div>
+        </div>
+
+        <div class="fb-field">
+          <label for="suggestions">Suggestions for improvement / Additional comments</label>
+          <textarea id="suggestions" name="suggestions" rows="4" placeholder="Write your suggestions or comments here..."></textarea>
+        </div>
+
+        <label class="fb-consent">
+          <input type="checkbox" id="consentCheck" required>
+          <span>I consent to the use of my feedback for service improvement, internal review, grievance resolution and applicable due diligence requirements, in accordance with the privacy policy.</span>
+        </label>
+
+        <div class="fb-thanks">Thank you for your valuable time and feedback.</div>
+
+        <div class="fb-actions">
+          <button type="submit" id="submitBtn" class="fb-btn-submit">
+            <i class="bi bi-send-check"></i> Submit Feedback
+          </button>
+          <a id="downloadPdfBtn" class="fb-btn-print" style="display:none; text-decoration:none;">
+            <i class="bi bi-file-earmark-pdf"></i> Download Filled PDF
+          </a>
+        </div>
+
+        <div id="fbStatus" class="fb-status"></div>
+      </div>
+
+      <div class="fb-footer-note">
+        Mutual Fund investments are subject to market risks, read all scheme related documents carefully.<br>
+        <strong style="color:#1B3547;">www.ameva.in</strong>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const PARAMETERS = [
+      'Overall satisfaction with our services',
+      'Understanding your investment objectives and needs',
+      'Assessment of your risk profile',
+      'Suitability of mutual fund schemes recommended',
+      'Explanation of investment risks and scheme features',
+      'Transparency regarding commissions and charges',
+      'Timely execution of investment transactions',
+      'Quality and frequency of portfolio reviews and updates',
+      'Responsiveness to queries and service requests',
+      'Resolution of complaints and grievances, if any',
+      'Professionalism and conduct of our team'
+    ];
+
+    const OPTIONS = ['5', '4', '3', '2', '1', 'N/A'];
+    const tbody = document.getElementById('ratingRows');
+
+    PARAMETERS.forEach((label, idx) => {
+      const tr = document.createElement('tr');
+      const nameTd = document.createElement('td');
+      nameTd.textContent = label;
+      tr.appendChild(nameTd);
+
+      OPTIONS.forEach((opt) => {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `param_${idx}`;
+        input.value = opt;
+        input.required = true;
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    // Default date to today
+    const dateInput = document.getElementById('feedbackDate');
+    if (dateInput) {
+      dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    const getApiUrl = (endpoint) => {
+      if (window.location.port !== '3003') {
+        return `http://localhost:3003${endpoint}`;
+      }
+      return endpoint;
+    };
+
+    document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submitBtn');
+      const statusEl = document.getElementById('fbStatus');
+      const downloadBtn = document.getElementById('downloadPdfBtn');
+
+      const ratings = PARAMETERS.map((label, idx) => {
+        const checked = document.querySelector(`input[name="param_${idx}"]:checked`);
+        return { parameter: label, rating: checked ? checked.value : 'N/A' };
+      });
+
+      const payload = {
+        investorName: document.getElementById('investorName').value.trim(),
+        contactInfo: document.getElementById('contactInfo').value.trim(),
+        feedbackDate: document.getElementById('feedbackDate').value,
+        ratings,
+        overallSatisfied: document.querySelector('input[name="overallSatisfied"]:checked')?.value || '',
+        wouldRecommend: document.querySelector('input[name="wouldRecommend"]:checked')?.value || '',
+        unresolvedIssues: document.querySelector('input[name="unresolvedIssues"]:checked')?.value || '',
+        suggestions: document.getElementById('suggestions').value.trim(),
+        consent: document.getElementById('consentCheck').checked
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Generating PDF & Sending...';
+      statusEl.style.display = 'none';
+
+      try {
+        const res = await fetch(getApiUrl('/api/customer-feedback'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Submission failed.');
+        }
+
+        statusEl.style.display = 'block';
+        statusEl.style.background = '#ECFDF5';
+        statusEl.style.color = '#065F46';
+        statusEl.style.border = '1px solid #A7F3D0';
+        statusEl.textContent = data.message || 'Thank you! Your feedback PDF has been generated and emailed to Ameva.';
+
+        if (data.pdfBase64) {
+          downloadBtn.href = `data:application/pdf;base64,${data.pdfBase64}`;
+          downloadBtn.download = data.filename || 'Ameva_Customer_Feedback_Filled.pdf';
+          downloadBtn.style.display = 'inline-flex';
+        }
+      } catch (err) {
+        statusEl.style.display = 'block';
+        statusEl.style.background = '#FEF2F2';
+        statusEl.style.color = '#991B1B';
+        statusEl.style.border = '1px solid #FECACA';
+        statusEl.textContent = err.message || 'Could not reach the Ameva server on port 3003.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-send-check"></i> Submit Feedback';
+      }
+    });
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
